@@ -12,12 +12,24 @@ from pathlib import Path
 from types import ModuleType
 
 
-SYNC_DB_ROOT = (
-    Path(__file__).resolve().parents[2]
-    / "Mizuki-plugin-Maimai-sync"
-    / "plugins"
-    / "maimai_sync"
-)
+SYNC_REPO_ROOT = Path(__file__).resolve().parents[2] / "Mizuki-plugin-Maimai-sync"
+
+
+def _sync_package_dir() -> Path:
+    """定位 sync 的包目录（本测试直接读取其中的 lib_db.py 源码）。
+
+    与 dependencies.py 同一规则：布局扁平化后优先 ``src/maimai_sync``，
+    旧布局回落到 ``plugins/maimai_sync``；两者都不存在时保留旧布局路径，
+    让读取自然抛错而不是静默跳过。
+    """
+    for layer in ("src", "plugins"):
+        candidate = SYNC_REPO_ROOT / layer / "maimai_sync"
+        if candidate.is_dir():
+            return candidate
+    return SYNC_REPO_ROOT / "plugins" / "maimai_sync"
+
+
+SYNC_DB_ROOT = _sync_package_dir()
 
 
 def _ensure_nonebot_stub() -> None:

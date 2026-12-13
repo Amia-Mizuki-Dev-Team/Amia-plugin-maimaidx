@@ -55,6 +55,21 @@ except (RuntimeError, ModuleNotFoundError):
         from src.plugins import amia_core as core
     except ModuleNotFoundError:
         import amia_core as core
+def _sync_search_root() -> Path | None:
+    """解析 maimai_sync 包所在的布局层，返回可插入 ``sys.path`` 的搜索根。
+
+    布局扁平化（``plugins/<id>`` → ``src/<id>``）期间两种目录可能同时或分别存在：
+    按 ``src`` → ``plugins`` 顺序取第一个真实存在的目录，都不存在时返回 ``None``
+    （保持原先「不插入 sys.path、直接尝试导入」的行为）。
+    """
+    root = Path(__file__).resolve().parents[1] / "Mizuki-plugin-Maimai-sync"
+    for layer in ("src", "plugins"):
+        candidate = root / layer / "maimai_sync"
+        if candidate.is_dir():
+            return candidate.parent
+    return None
+
+
 def _load_dependency(name: str):
     """Load a companion plugin through NoneBot, with source-tree fallback.
 
@@ -67,8 +82,8 @@ def _load_dependency(name: str):
         return require(name)
     except (RuntimeError, ModuleNotFoundError):
         if name == "maimai_sync":
-            sync_root = Path(__file__).resolve().parents[1] / "Mizuki-plugin-Maimai-sync" / "plugins"
-            if sync_root.is_dir() and str(sync_root) not in sys.path:
+            sync_root = _sync_search_root()
+            if sync_root is not None and str(sync_root) not in sys.path:
                 sys.path.insert(0, str(sync_root))
             return importlib.import_module(name)
         if name == "qbind":
