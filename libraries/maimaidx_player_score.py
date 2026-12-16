@@ -18,6 +18,7 @@ from .maimaidx_best_50 import (
     changeColumnWidth,
     coloumWidth,
     computeRa,
+    is_ap_fc,
 )
 from .maimaidx_error import (
     OAuthConsentRequiredError,
@@ -423,7 +424,7 @@ def get_rise_score_list(
         ss_ds = round((ra + int(score)) / 20.8, 1)
     sssp_ds = round(ra / 22.4, 1)
     ds = (sssp_ds + 0.1, ss_ds + 0.1)
-    version = list(plate_to_dx_version.values())[-2:] if type == 'DX' else list(plate_to_dx_version.values())[:-2]
+    version = version_names[-2:] if type == 'DX' else version_names[:-2]
     musiclist = mai.total_list.filter(level=level, ds=ds, version=version)
     for _m in musiclist:
         if (song_id := int(_m.id)) in ignore:
@@ -496,7 +497,7 @@ async def rise_score_data(
             qqid=qqid,
             username=username,
         )
-        records = await maiApi.query_user_plate(qqid=qqid, username=username, version=list(plate_to_dx_version.values()))
+        records = await maiApi.query_user_plate(qqid=qqid, username=username, version=version_names)
         old_records: DefaultDict[int, Dict[int, float]] = defaultdict(dict)
         for m in records:
             old_records[m.song_id][m.level_index] = m.achievements
@@ -762,7 +763,7 @@ async def level_process_data(
                 _m = mai.total_list.by_id(_d.song_id)
                 ds: float = _m.ds[_d.level_index]
                 a: float = _d.achievements
-                ra, rate = computeRa(ds, a, israte=True)
+                ra, rate = computeRa(ds, a, israte=True, ap=is_ap_fc(_d.fc))
                 _d.ra = ra
                 _d.rate = rate
             if (song_id := str(_d.song_id)) in music and _d.level == level:
@@ -875,7 +876,10 @@ async def level_achievement_list_data(
                 if music and _d.level_index < len(music.ds):
                     _d.ds = music.ds[_d.level_index]
             if not getattr(_d, "ra", 0) and getattr(_d, "ds", 0):
-                _d.ra, _d.rate = computeRa(_d.ds, _d.achievements, israte=True)
+                _d.ra, _d.rate = computeRa(
+                    _d.ds, _d.achievements, israte=True,
+                    ap=is_ap_fc(getattr(_d, 'fc', '')),
+                )
 
         if isinstance(rating, str):
             newdata = sorted(list(filter(lambda x: x.level == rating, data)), key=lambda z: z.achievements, reverse=True)

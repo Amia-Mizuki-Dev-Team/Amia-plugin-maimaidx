@@ -26,6 +26,21 @@ def newbestscore(song_id: str, lv: int, value: int, bestlist: List[ChartInfo]) -
     return value - bestlist[-1].ra
 
 
+def _music_version_name(music: Music) -> str:
+    """取曲目版本名：曲库 JSON 的 basic_info 只有 ``from`` 键，没有 ``version`` 键
+    （``Music.__getattr__`` 对缺失键返回 None），故优先读 ``from``，兼容旧数据里的 ``version``。"""
+    info = music.basic_info
+    return str(info.get("from") or info.get("version") or "")
+
+
+def _is_latest_version_music(music: Music, latest_version: str) -> bool:
+    """曲目是否属于最新版本（B15 判定）：兼容完整版本名与去掉「maimai でらっくす 」的短名。"""
+    return _music_version_name(music) in (
+        latest_version,
+        latest_version.removeprefix('maimai でらっくす '),
+    )
+
+
 async def draw_music_info(
     music: Music, 
     qqid: Optional[int] = None, 
@@ -50,7 +65,8 @@ async def draw_music_info(
                 player, _meta = await maiApi.query_user_b50_merged(qqid=qqid)
             else:
                 player = user
-            if music.basic_info.version == list(plate_to_dx_version.values())[-1]:
+            latest_version = version_names[-1]
+            if _is_latest_version_music(music, latest_version):
                 bestlist = player.charts.dx
                 isfull = bool(len(bestlist) == 15)
             else:
@@ -77,7 +93,7 @@ async def draw_music_info(
     songbg = Image.open(music_picture(music.id)).resize((280, 280))
     im.alpha_composite(rounded_corners(songbg, 17, (True, False, False, True)), (110, 180))
     try:
-        version_img = Image.open(maimaidir / f'{music.basic_info.version}.png').resize((182, 90))
+        version_img = Image.open(maimaidir / f'{_music_version_name(music)}.png').resize((182, 90))
         im.alpha_composite(version_img, (800, 370))
     except (FileNotFoundError, OSError):
         pass
@@ -173,7 +189,7 @@ async def _legacy_draw_music_play_data(qqid: int, music_id: str) -> Union[str, M
                 diff[_d.level_index] = _d
             dev = True
         else:
-            version = list(set(_v for _v in plate_to_dx_version.values()))
+            version = version_names
             data = await maiApi.query_user_plate(qqid=qqid, version=version)
 
             music = mai.total_list.by_id(music_id)
@@ -236,7 +252,10 @@ async def _legacy_draw_music_play_data(qqid: int, music_id: str) -> Union[str, M
                         )
                     tb.draw(916, 304 + y * num, 13, f'{dxscore}/{_dxscore}', color, 'mm')
                 else:
-                    rating, rate = computeRa(music.ds[num], info.achievements, israte=True)
+                    rating, rate = computeRa(
+                        music.ds[num], info.achievements, israte=True,
+                        ap=is_ap_fc(info.fc),
+                    )
                 
                 im.alpha_composite(Image.open(maimaidir / 'fcfs.png'), (965, 265 + y * num))
                 if info.fc:
@@ -310,7 +329,7 @@ async def render_music_play_data(
         genre_asset = category.get(music.basic_info.genre, 'game')
         im.alpha_composite(Image.open(maimaidir / f'info-{genre_asset}.png'), (100, 260))
         try:
-            version_img = Image.open(maimaidir / f'{music.basic_info.version}.png').resize((183, 90))
+            version_img = Image.open(maimaidir / f'{_music_version_name(music)}.png').resize((183, 90))
             im.alpha_composite(version_img, (295, 205))
         except (FileNotFoundError, OSError):
             pass
@@ -352,7 +371,10 @@ async def render_music_play_data(
             rate_value = str(getattr(info, 'rate', '') or '').lower()
             rating = int(getattr(info, 'ra', 0) or 0)
             if not rating:
-                rating, rate_value = computeRa(music.ds[num], float(info.achievements), israte=True)
+                rating, rate_value = computeRa(
+                    music.ds[num], float(info.achievements), israte=True,
+                    ap=is_ap_fc(getattr(info, 'fc', '')),
+                )
             else:
                 rate_value = rate_value or computeRa(music.ds[num], float(info.achievements), onlyrate=True)
             im.alpha_composite(Image.open(maimaidir / 'fcfs.png'), (965, 265 + y * num))
@@ -442,7 +464,7 @@ async def draw_rating_table(qqid: int, rating: str, isfc: bool = False) -> Messa
         `Union[MessageSegment, str]`
     """
     try:
-        version = list(set(_v for _v in plate_to_dx_version.values()))
+        version = version_names
         obj = await maiApi.query_user_plate(qqid=qqid, version=version)
         
         statistics = {

@@ -453,14 +453,19 @@ def changeColumnWidth(s: str, length: int) -> str:
         if res <= length: sList.append(ch)
     return ''.join(sList)
 
-@overload
-def computeRa(ds: float, achievement: float) -> int: ...
-@overload
-def computeRa(ds: float, achievement: float, *, onlyrate: bool = False) -> str: ...
-@overload
-def computeRa(ds: float, achievement: float, *, israte: bool = False) -> Tuple[int, str]: ...
+def is_ap_fc(fc: object) -> bool:
+    """fc 徽章是否 AP/AP+（Gen 3.5 起单曲 Rating +1；FC+ 不算）。"""
+    return str(fc or '').strip().lower() in ('ap', 'app')
 
-def computeRa(ds: float, achievement: float, *, onlyrate: bool = False, israte: bool = False) -> Union[int, str, Tuple[int, str]]:
+
+@overload
+def computeRa(ds: float, achievement: float, *, ap: bool = False) -> int: ...
+@overload
+def computeRa(ds: float, achievement: float, *, onlyrate: bool = False, ap: bool = False) -> str: ...
+@overload
+def computeRa(ds: float, achievement: float, *, israte: bool = False, ap: bool = False) -> Tuple[int, str]: ...
+
+def computeRa(ds: float, achievement: float, *, onlyrate: bool = False, israte: bool = False, ap: bool = False) -> Union[int, str, Tuple[int, str]]:
     if achievement < 50: baseRa, rate = 7.0, 'D'
     elif achievement < 60: baseRa, rate = 8.0, 'C'
     elif achievement < 70: baseRa, rate = 9.6, 'B'
@@ -476,9 +481,12 @@ def computeRa(ds: float, achievement: float, *, onlyrate: bool = False, israte: 
     elif achievement < 100.5: baseRa, rate = 21.6, 'SSS'
     else: baseRa, rate = 22.4, 'SSSp'
 
-    if israte: data = (math.floor(ds * (min(100.5, achievement) / 100) * baseRa), rate)
+    rating = math.floor(ds * (min(100.5, achievement) / 100) * baseRa)
+    if ap:
+        rating += 1
+    if israte: data = (rating, rate)
     elif onlyrate: data = rate
-    else: data = math.floor(ds * (min(100.5, achievement) / 100) * baseRa)
+    else: data = rating
     return data
 
 # ============================================================

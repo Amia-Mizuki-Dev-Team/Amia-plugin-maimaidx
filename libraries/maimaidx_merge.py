@@ -110,21 +110,24 @@ def _merge_scalar(a: object, b: object, field: str, label_a: str, label_b: str):
     return a if a else b
 
 
-def _ra_for_merged(a: ChartInfo, b: ChartInfo, merged_ds: float) -> Optional[int]:
-    """按合并定数重算 ra；computeRa 不可用时返回 None（保持两源较大值）。
+def _ra_for_merged(
+    a: ChartInfo, b: ChartInfo, merged_ds: float, *, fc: object = "",
+) -> Optional[int]:
+    """按合并定数与合并 FC 徽章重算 ra；computeRa 不可用时返回 None（保持两源较大值）。
 
-    运行期懒导入 ``maimaidx_best_50.computeRa``：该模块反向依赖本模块的
-    ``effective_source``，模块级导入会成环；运行期两侧均已加载完毕，
-    函数内导入无环。注意 computeRa 默认参数返回 int。
+    运行期懒导入 ``maimaidx_best_50.computeRa`` / ``is_ap_fc``：该模块反向依赖
+    本模块的 ``effective_source``，模块级导入会成环；运行期两侧均已加载完毕，
+    函数内导入无环。注意 computeRa 默认参数返回 int；AP/AP+ 判定复用
+    ``is_ap_fc``，与其它调用点同一口径。
     """
     try:
-        from .maimaidx_best_50 import computeRa
+        from .maimaidx_best_50 import computeRa, is_ap_fc
     except Exception as exc:
         # 独立单测环境（无 nonebot driver / 顶层包外）导入失败：退回原值
         log.debug(f"[双源汇总] computeRa 不可用，ra 保持两源较大值: {exc}")
         return None
     merged_achievements = max(float(a.achievements), float(b.achievements))
-    return int(computeRa(merged_ds, merged_achievements))
+    return int(computeRa(merged_ds, merged_achievements, ap=is_ap_fc(fc)))
 
 
 def merge_chart_info(
@@ -136,13 +139,14 @@ def merge_chart_info(
     """合并同键的两条成绩；a/b 依次为优先侧（平手取 a，即落雪）。"""
     primary = a if float(a.achievements) >= float(b.achievements) else b
     merged_ds = _merge_scalar(a.ds, b.ds, "定数", label_a, label_b)
+    merged_fc = better_fc(a.fc, b.fc)
     ra = max(int(a.ra or 0), int(b.ra or 0))
     if a.ds and b.ds and float(a.ds) != float(b.ds):
         # 两源定数漂移时，水鱼 ra 按其自身定数算出，与合并后的落雪定数
         # 不自洽（合并 ra 会大于按合并字段的重算值）；以落雪定数 + 两源
         # 较大达成率重算 ra，保持 ds/ra 一致。两源 ds 一致时维持取 max
-        # 的原行为不变。
-        recomputed = _ra_for_merged(a, b, float(merged_ds or 0))
+        # 的原行为不变。合并后的 fc 为 AP/AP+ 时按 Gen 3.5 加 1。
+        recomputed = _ra_for_merged(a, b, float(merged_ds or 0), fc=merged_fc)
         if recomputed is not None:
             log.info(
                 f"[双源汇总] 定数冲突（{label_a}={a.ds}, {label_b}={b.ds}），"
@@ -157,7 +161,7 @@ def merge_chart_info(
         achievements=max(float(a.achievements), float(b.achievements)),
         dxScore=int(primary.dxScore or 0),
         rate=str(primary.rate or ""),
-        fc=better_fc(a.fc, b.fc),
+        fc=merged_fc,
         fs=better_fs(a.fs, b.fs),
         type=chart_type(a),
         level_label=str(a.level_label or b.level_label or ""),
