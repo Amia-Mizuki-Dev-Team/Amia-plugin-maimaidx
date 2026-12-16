@@ -219,6 +219,14 @@ plate_to_dx_version: Dict[str, str] = {
     '星': 'maimai でらっくす UNiVERSE PLUS', '祭': 'maimai でらっくす FESTiVAL', '祝': 'maimai でらっくす FESTiVAL PLUS',
     '双': 'maimai でらっくす BUDDiES', '宴': 'maimai でらっくす BUDDiES PLUS', '镜': 'maimai でらっくす PRiSM', '彩': 'maimai でらっくす PRiSM PLUS'
 }
+# 版本名总表（按时间升序、去重；末位 = 当前最新收录版本）。
+# 2027 CiRCLE 的单字牌名尚未确认，不写入 plate_to_dx_version（避免编造牌子字），
+# 但其版本名字串已由水鱼曲库与 coach 版本表确认，补在这里：全版本成绩查询与
+# 「最新版本曲进 B15」判定才能覆盖 1.60。
+version_names: List[str] = list(dict.fromkeys([
+    *plate_to_dx_version.values(),
+    'maimai でらっくす CiRCLE',
+]))
 version_map = {
     '真': ([plate_to_dx_version['真'], plate_to_dx_version['初']], '真'),
     '超': ([plate_to_sd_version['超']], '超'), '檄': ([plate_to_sd_version['檄']], '檄'),
@@ -254,6 +262,6 @@ __all__ = [
     "SNAPSHOT_JS", "UUID", "SONGS_PER_PAGE", "scoreRank", "score_Rank", "score_Rank_l",
     "comboRank", "combo_rank", "syncRank", "sync_rank", "sync_rank_p", "diffs", "levelList",
     "achievementList", "BaseRaSpp", "fcl", "fsl", "plate_to_sd_version", "plate_to_dx_version",
-    "version_map", "platecn", "category",
+    "version_names", "version_map", "platecn", "category",
     "Path", "Dict", "List", "Optional"
 ]

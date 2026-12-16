@@ -18,7 +18,8 @@ from loguru import logger as log
 from ..config import static
 
 # ==========================================
-# 版本常量表（与 config.py 的 plate_to_dx_version 保持一致的双备份）
+# 版本常量表（与 config.py 的 version_names / plate_to_dx_version 同源；
+# 2027 CiRCLE 单字牌名未确认，故该行 name1 暂缺）
 # ==========================================
 VERSIONS = [
     {"id": 0, "title": "maimai", "name1": "", "version": 10000, "name2": "舞"},
@@ -40,6 +41,9 @@ VERSIONS = [
     {"id": 19, "title": "舞萌DX 2023", "name1": "祭", "version": 23000},
     {"id": 21, "title": "舞萌DX 2024", "name1": "双", "version": 24000},
     {"id": 23, "title": "舞萌DX 2025", "name1": "镜", "version": 25000},
+    {"id": 24, "title": "舞萌DX 2026", "name1": "彩", "version": 25500},
+    # 舞萌DX 2027（CiRCLE）单字牌名尚未确认，name1 暂缺（不编造牌子字）
+    {"id": 25, "title": "舞萌DX 2027", "version": 26000},
 ]
 
 LXNS_BASE = "https://maimai.lxns.net"
