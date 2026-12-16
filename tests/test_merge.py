@@ -156,12 +156,30 @@ class MergeChartInfoTests(unittest.TestCase):
         stub = types.ModuleType("libraries.maimaidx_best_50")
         # 与官方 computeRa 同式：合并达成率 100.0% 落 SSS 档，系数 21.6
         stub.computeRa = lambda ds, ach, **kw: math.floor(ds * min(100.5, ach) / 100 * 21.6)
+        stub.is_ap_fc = lambda fc: str(fc or "").strip().lower() in ("ap", "app")
         with patch.dict(sys.modules, {"libraries.maimaidx_best_50": stub}):
             merged = merge_chart_info(lxns, fish)
         self.assertEqual(merged.ds, 13.5)
         # floor(13.5 × 1.0 × 21.6) = 291，取代两源 max(520, 999)
         self.assertEqual(merged.ra, 291)
         self.assertNotEqual(merged.ra, max(lxns.ra, fish.ra))
+
+    def test_ds_conflict_recompute_passes_merged_ap_badge(self):
+        # 合并后的 fc 为 AP/AP+ → computeRa 必须收到 ap=True（Gen 3.5 +1）
+        lxns = _chart(799, ds=13.5, achievements=100.0, fc="fc", ra=0)
+        fish = _chart(799, ds=13.6, achievements=100.0, fc="ap", ra=0, source="diving-fish")
+        calls = []
+        stub = types.ModuleType("libraries.maimaidx_best_50")
+        stub.is_ap_fc = lambda fc: str(fc or "").strip().lower() in ("ap", "app")
+        def fake_compute(ds, ach, **kw):
+            calls.append(kw)
+            return 292 + (1 if kw.get("ap") else 0)
+        stub.computeRa = fake_compute
+        with patch.dict(sys.modules, {"libraries.maimaidx_best_50": stub}):
+            merged = merge_chart_info(lxns, fish)
+        self.assertEqual(merged.fc, "ap")
+        self.assertEqual(merged.ra, 293)
+        self.assertTrue(calls and calls[-1].get("ap"))
 
 
 class MergeB50Tests(unittest.TestCase):
