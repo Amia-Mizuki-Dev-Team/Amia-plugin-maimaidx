@@ -88,7 +88,7 @@ async def _(bot: Bot, event: MessageEvent):
         await waterfish_authorize_status.finish(
             _status_message(
                 "你使用的是旧版绑定（Import-Token），不支持完整成绩查询。\n"
-                "请发送「绑定水鱼」重新绑定以启用 OAuth 授权。",
+                "请发送「绑定水鱼」重新绑定，走完 OAuth 授权就能查完整成绩。",
                 bot=bot,
             ),
             reply_message=True,

@@ -32,18 +32,18 @@ from nonebot_plugin_apscheduler import scheduler
 # =====================================================================
 __plugin_meta__ = PluginMetadata(
     name='舞萌DX查分服务',
-    description='基于 NoneBot2 完美适配水鱼与落雪双数据源的街机高并发中继查分系统',
+    description='舞萌 DX 查分插件，成绩来自落雪与水鱼双数据源',
     usage=(
         "【🎵 MaimaiDX 查分专属指令栏】\n"
-        "· b50 : 生成 Best 50 个人成绩精美大图\n"
-        "· ap50 : 生成纯 AP 状态的收曲成就大图\n"
-        "· minfo <曲目ID> : 查询单谱面详细游玩成绩与分数线\n\n"
+        "· b50 : 出你的 Best 50 成绩大图\n"
+        "· ap50 : 出全 AP 的收曲成就图\n"
+        "· minfo <曲目ID> : 查单个谱面的成绩与分数线\n\n"
         "· 水鱼授权状态 : 检查水鱼 OAuth 授权状态\n"
-        "· 水鱼筛选 <key=value> : 使用水鱼服务端筛选本人成绩\n\n"
+        "· 水鱼筛选 <key=value> : 按条件筛自己的水鱼成绩\n\n"
         "【⚙️ 个人中心与数据源】\n"
         "· mai状态 : 诊断双端绑定与授权状态\n"
         "· 成绩数据：落雪 + 水鱼 双源逐谱面自动汇总\n"
-        "· mai曲线 : 【落雪特供】绘制 Rating 历史趋势走势折线图"
+        "· mai曲线 : 【落雪特供】画 Rating 走势折线图"
     ),
     type='application',
     config=Config,
@@ -58,14 +58,14 @@ __plugin_meta__ = PluginMetadata(
                 "trigger_method": "指令",
                 "trigger_condition": "b50 / ap50 / minfo",
                 "brief_des": "Maimai DX 成绩查询与出图",
-                "detail_des": "落雪与水鱼双源逐谱面汇总的B50生成及单曲数据查询"
+                "detail_des": "B50 出图与单曲成绩查询，成绩走落雪/水鱼双源"
             },
             {
                 "func": "账户与数据源设置",
                 "trigger_method": "指令",
                 "trigger_condition": "mai状态 / 水鱼授权状态",
                 "brief_des": "管理双端绑定与授权状态",
-                "detail_des": "诊断落雪与水鱼绑定状态，展示双源授权状态矩阵"
+                "detail_des": "查落雪与水鱼各自的绑定、授权状态"
             }
         ],
     }

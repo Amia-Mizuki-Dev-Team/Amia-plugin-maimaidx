@@ -516,7 +516,7 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg()):
     token = _pending_token(message)
     item = _authorized_pending(bot, event, token)
     if not item:
-        await dxpass_cancel.finish("这条 DX Pass 制作请求不存在、已过期，或不是发起人。", reply_message=True)
+        await dxpass_cancel.finish("这条 DX Pass 制作请求不存在、已过期，或发起人不是你。", reply_message=True)
     _pending_dxpass.pop(token, None)
     await dxpass_cancel.finish("已取消 DX Pass 制作，本次未扣款。", reply_message=True)
 
@@ -526,7 +526,7 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg()):
     token = _pending_token(message)
     item = _authorized_pending(bot, event, token)
     if not item:
-        await dxpass_confirm.finish("这条 DX Pass 制作请求不存在、已过期，或不是发起人。", reply_message=True)
+        await dxpass_confirm.finish("这条 DX Pass 制作请求不存在、已过期，或发起人不是你。", reply_message=True)
 
     # Remove before spending so a retried Gensokyo event cannot execute twice.
     _pending_dxpass.pop(token, None)
@@ -542,8 +542,8 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg()):
         if code == "insufficient":
             await dxpass_confirm.finish("余额不足，制作 DX Pass 未扣款。", reply_message=True)
         if code == "busy":
-            await dxpass_confirm.finish("经济系统正在处理其他账务，本次未扣款；请稍后重新确认。", reply_message=True)
-        await dxpass_confirm.finish("Economy 暂时无法完成扣款，制作 DX Pass 未扣款。", reply_message=True)
+            await dxpass_confirm.finish("Economy 正在处理别的账，这次没扣款；稍后重新确认一下。", reply_message=True)
+        await dxpass_confirm.finish("Economy 暂时扣不了款，DX Pass 先不做了；本次没有扣款。", reply_message=True)
 
     try:
         img_res = await _render_dxpass_image(item["drawer"])

@@ -183,7 +183,7 @@ async def _(bot: Bot, event: MessageEvent):
         "**游戏与互动**\n"
         "• `猜歌` / `猜曲绘` / `听歌猜歌` / `别名猜歌` : 开启群内猜曲游戏\n\n"
         "**账户与数据源中心**\n"
-        "• `mai状态` : 诊断您的双端绑定与授权状态\n"
+        "• `mai状态` : 诊断你的双端绑定与授权状态\n"
         "• `绑定水鱼` : 通过 sync 插件完成水鱼 OAuth 绑定\n"
         "• `mai曲线` / `mai最近` / `mai热度` : 绘制落雪数据趋势走势及记录"
     )
@@ -247,7 +247,7 @@ async def _(bot: Bot, event: MessageEvent):
     # 档案卡 Markdown 规范格式（双源状态矩阵）
     md_profile = (
         f"### MaimaiDX 玩家档案\n"
-        f"针对您的 QQ 账号：`{qqid}` 诊断报告：\n\n"
+        f"QQ 账号 `{qqid}` 的诊断结果：\n\n"
         f"**数据源状态（落雪 + 水鱼 双源自动汇总）**\n"
         f"• 落雪查分器绑定：{lx_ind}\n"
         f"• 水鱼公开查询（B50）：{'可用' if bind['diving_fish'] else '不可用'}\n"
@@ -263,7 +263,7 @@ async def _(bot: Bot, event: MessageEvent):
         f"落雪查分器绑定：{'[已绑定]' if bind['lxns'] else '[未绑定]'}\n"
         f"水鱼公开查询（B50）：{'可用' if bind['diving_fish'] else '不可用'}\n"
         f"当前用户水鱼授权：{oauth_ind}\n\n"
-        f"• 提示：需要完整水鱼成绩时先发送「绑定水鱼」。"
+        f"• 想查完整水鱼成绩的话，先发送「绑定水鱼」。"
     )
 
     if is_official_bot(bot.self_id):
@@ -328,11 +328,11 @@ async def _(bot: Bot, event: MessageEvent):
             # 先获取 friend_code
             res = await client.get(f"https://maimai.lxns.net/api/v0/maimai/player/qq/{qqid}", headers=headers)
             if res.status_code != 200:
-                await render_recent.finish("未在落雪找到您的绑定信息，请先前往落雪绑定 QQ。", reply_message=True)
+                await render_recent.finish("落雪那边没找到你的绑定信息，先去落雪绑定一下 QQ。", reply_message=True)
             player_data = res.json().get("data", {})
             friend_code = player_data.get("friend_code")
             if not friend_code:
-                await render_recent.finish("无法获取您的落雪好友码。", reply_message=True)
+                await render_recent.finish("拿不到你的落雪好友码，请稍后重试。", reply_message=True)
             
             # 获取最近 50 条记录
             recents_res = await client.get(
@@ -375,11 +375,11 @@ async def _(bot: Bot, event: MessageEvent):
             # 先获取 friend_code
             res = await client.get(f"https://maimai.lxns.net/api/v0/maimai/player/qq/{qqid}", headers=headers)
             if res.status_code != 200:
-                await render_heatmap.finish("未在落雪找到您的绑定信息。", reply_message=True)
+                await render_heatmap.finish("落雪那边没找到你的绑定信息，先去落雪绑定一下 QQ。", reply_message=True)
             player_data = res.json().get("data", {})
             friend_code = player_data.get("friend_code")
             if not friend_code:
-                await render_heatmap.finish("无法获取您的落雪好友码。", reply_message=True)
+                await render_heatmap.finish("拿不到你的落雪好友码，请稍后重试。", reply_message=True)
             
             heatmap_res = await client.get(
                 f"https://maimai.lxns.net/api/v0/maimai/player/{friend_code}/heatmap",

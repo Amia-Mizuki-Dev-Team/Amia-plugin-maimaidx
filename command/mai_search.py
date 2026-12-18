@@ -30,7 +30,7 @@ query_chart         = on_regex(r'\bid\s?([0-9]+)\s*$', re.IGNORECASE, block=Fals
 
 
 async def _song_guess_message(music, user_id: int) -> Message:
-    return Message("您要找的是不是：") + await draw_music_info(music, user_id)
+    return Message("你要找的是不是：") + await draw_music_info(music, user_id)
 
 
 def song_level(ds1: float, ds2: float) -> List[Tuple[str, str, float, str]]:
