@@ -53,12 +53,14 @@ def is_now_playing_guess_music(event: GroupMessageEvent) -> bool:
 
 
 guess_control_permission = SUPERUSER | GROUP_OWNER | GROUP_ADMIN
-guess_music_start = on_command("猜歌", permission=guess_control_permission)
-guess_music_pic = on_command("猜曲绘", permission=guess_control_permission)
+guess_music_start = on_command("猜歌", permission=guess_control_permission, block=True)
+guess_music_pic = on_command("猜曲绘", permission=guess_control_permission, block=True)
+# guess_music_solve 是被动监听器（rule 命中猜歌群全部消息），刻意保持 block=False：
+# 若阻断，会吞掉猜歌进行中所有后续优先级 matcher 的正常运行消息，破坏聊天流。
 guess_music_solve = on_message(rule=is_now_playing_guess_music)
-guess_music_reset = on_command("重置猜歌", permission=guess_control_permission)
-guess_music_enable = on_command("开启mai猜歌", permission=guess_control_permission)
-guess_music_disable = on_command("关闭mai猜歌", permission=guess_control_permission)
+guess_music_reset = on_command("重置猜歌", permission=guess_control_permission, block=True)
+guess_music_enable = on_command("开启mai猜歌", permission=guess_control_permission, block=True)
+guess_music_disable = on_command("关闭mai猜歌", permission=guess_control_permission, block=True)
 
 
 @guess_music_start.handle()

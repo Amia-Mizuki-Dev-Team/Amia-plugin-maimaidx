@@ -8,7 +8,7 @@ from ..libraries.theme import ThemeService
 
 
 theme_service = ThemeService()
-theme = on_command("mai主题", aliases={"mai主题列表", "切换mai主题"})
+theme = on_command("mai主题", aliases={"mai主题列表", "切换mai主题"}, block=True)
 
 
 @theme.handle()

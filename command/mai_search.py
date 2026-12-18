@@ -17,15 +17,15 @@ from ..libraries.maimaidx_model import Alias, AliasStatus
 from ..libraries.maimaidx_music import guess, mai, maiApi
 from ..libraries.maimaidx_music_info import draw_music_info
 
-search_music        = on_command('查歌', aliases={'search'})
-search_base         = on_command('定数查歌', aliases={'search base'})
-search_bpm          = on_command('bpm查歌', aliases={'search bpm'})
-search_artist       = on_command('曲师查歌', aliases={'search artist'})
-search_charter      = on_command('谱师查歌', aliases={'search charter'})
-search_alias_song   = on_endswith(('是什么歌', '是啥歌'))
+search_music        = on_command('查歌', aliases={'search'}, block=True)
+search_base         = on_command('定数查歌', aliases={'search base'}, block=True)
+search_bpm          = on_command('bpm查歌', aliases={'search bpm'}, block=True)
+search_artist       = on_command('曲师查歌', aliases={'search artist'}, block=True)
+search_charter      = on_command('谱师查歌', aliases={'search charter'}, block=True)
+search_alias_song   = on_endswith(('是什么歌', '是啥歌'), block=True)
 # \b 词边界替代 ^ 行首锚定：消息以 @ 段开头时（如 "@bot id 11630"，含卡片按钮
 # 回发场景），完整消息串带 CQ 前缀，^id 永远匹配不上导致指令静默无响应。
-query_chart         = on_regex(r'\bid\s?([0-9]+)\s*$', re.IGNORECASE)
+query_chart         = on_regex(r'\bid\s?([0-9]+)\s*$', re.IGNORECASE, block=True)
 
 
 async def _song_guess_message(music, user_id: int) -> Message:

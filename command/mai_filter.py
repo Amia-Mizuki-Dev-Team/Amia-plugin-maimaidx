@@ -24,7 +24,7 @@ from ..libraries.image import image_to_base64, tricolor_gradient
 from ..release010_import import send_error_with_diagnostic
 
 
-waterfish_filter = on_command("水鱼筛选", aliases={"mai筛选", "df筛选"})
+waterfish_filter = on_command("水鱼筛选", aliases={"mai筛选", "df筛选"}, block=True)
 
 
 FILTER_HELP = (

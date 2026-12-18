@@ -16,10 +16,10 @@ from ..release010_import import send_error_with_diagnostic
 
 # 指令注册总览
 maimaidxhelp = on_command('mai帮助', aliases={'帮助maimaiDX', '帮助maimaidx'}, priority=5, block=True)
-user_profile = on_command('mai状态', aliases={'详细信息', 'mai个人中心', '个人状态大盘'})
-render_curve = on_command('mai曲线')
-render_recent = on_command('mai最近', aliases={'mai最近成绩', '最近记录', '最近成绩', 'mai recent'})
-render_heatmap = on_command('mai热度', aliases={'mai热力图', '热力图', 'mai heatmap'})
+user_profile = on_command('mai状态', aliases={'详细信息', 'mai个人中心', '个人状态大盘'}, block=True)
+render_curve = on_command('mai曲线', block=True)
+render_recent = on_command('mai最近', aliases={'mai最近成绩', '最近记录', '最近成绩', 'mai recent'}, block=True)
+render_heatmap = on_command('mai热度', aliases={'mai热力图', '热力图', 'mai heatmap'}, block=True)
 
 
 def _card_font(size: int):

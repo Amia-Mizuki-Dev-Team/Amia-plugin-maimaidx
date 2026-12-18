@@ -21,7 +21,7 @@ from ..release010_import import send_error_with_diagnostic
 
 
 waterfish_authorize_status = on_command(
-    "水鱼授权状态", aliases={"水鱼OAuth状态", "df授权状态"}
+    "水鱼授权状态", aliases={"水鱼OAuth状态", "df授权状态"}, block=True
 )
 
 

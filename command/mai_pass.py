@@ -22,9 +22,9 @@ from ..libraries.tool import render_html_card_to_base64
 from ..config import static
 from ..release010_import import send_error_with_diagnostic
 
-dxpass = on_command("dxpass", aliases={"dxpass", "pass", "名片", "生成名片", "金卡"})
-dxpass_confirm = on_command("dxpass-confirm", aliases={"dxpass_confirm"})
-dxpass_cancel = on_command("dxpass-cancel", aliases={"dxpass_cancel"})
+dxpass = on_command("dxpass", aliases={"dxpass", "pass", "名片", "生成名片", "金卡"}, block=True)
+dxpass_confirm = on_command("dxpass-confirm", aliases={"dxpass_confirm"}, block=True)
+dxpass_cancel = on_command("dxpass-cancel", aliases={"dxpass_cancel"}, block=True)
 
 
 class _UnavailableEconomy:

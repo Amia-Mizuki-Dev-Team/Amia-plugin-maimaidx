@@ -25,13 +25,14 @@ from ..libraries.maimaidx_error import ServerError
 from ..libraries.maimaidx_model import Alias
 from ..libraries.maimaidx_music import mai, update_local_alias
 
-update_alias        = on_command('更新别名库', permission=SUPERUSER | GROUP_OWNER | GROUP_ADMIN)
+update_alias        = on_command('更新别名库', permission=SUPERUSER | GROUP_OWNER | GROUP_ADMIN, block=True)
 alias_local_apply   = on_command(
     '添加本地别名',
     aliases={'添加本地别称'},
     permission=SUPERUSER | GROUP_OWNER | GROUP_ADMIN,
+    block=True,
 )
-alias_song          = on_regex(r'^(id)?\s?(.+)\s?有什么别[名称]$', re.IGNORECASE)
+alias_song          = on_regex(r'^(id)?\s?(.+)\s?有什么别[名称]$', re.IGNORECASE, block=True)
 
 
 @update_alias.handle()
