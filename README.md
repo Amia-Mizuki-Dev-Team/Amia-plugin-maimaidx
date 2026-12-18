@@ -2,12 +2,34 @@
 
 Amia / MizukiBot 的舞萌 DX 综合插件。NoneBot 插件标识符保留为 `lxns_b50`，整合 LXNS 与 DivingFish 数据源，提供玩家查分、曲库检索、图片渲染、进度统计、群聊互动和 `MaimaiDataProvider`。
 
+## 规范遵循
+
+本插件遵循并依照 [Amia-Docs-Technical-Specifications](https://github.com/Amia-Mizuki-Dev-Team/Amia-Docs-Technical-Specifications/releases/tag/spec-v1.2) 进行构建。
+
+- 遵循级别：部分遵循（含例外）
+- 规范版本：spec-v1.2
+- 例外清单：SPEC-3.1, SPEC-3.2, SPEC-4.5, SPEC-2.2, SPEC-3.3, SPEC-10.10
+- 最后核对日期：2026-12-19
+
+例外按 SPEC-13.4 过渡例外形态登记（条款 | 影响角色 | 收敛触发条件 | owner | 期限 | 状态）：
+
+- 生态共性：
+  - SPEC-3.1 | 组件仓库与依赖组件 | 生态目录命名整改批次完成重命名与全部调用点迁移 | owner: 生态治理 | 期限: 生态合规整改项目 | 状态: 过渡。仓名含大写与连字符，不符合目录名约束；全生态同形，重命名属破坏性变更，短期无法单仓收敛。
+  - SPEC-3.2 | 组件维护者 | 治理确定 NoneBug / pytest 迁移方案 | owner: 生态治理 | 期限: 生态合规整改项目 | 状态: 过渡。`tests/` 以 Python 标准库 unittest 编写；部署 venv 未安装 nonebug，nonebot 2.5.0 亦无官方 nonebot.tests。
+  - SPEC-4.5 | 安装执行者 | 治理裁定依赖声明载体归属 | owner: 生态治理 | 期限: 生态合规整改项目 | 状态: 过渡。本仓无 `pyproject.toml` 与 `requirements.txt`；Python 依赖版本锁以部署根为准，属工作区治理裁定。
+- 本仓结构性偏离：
+  - SPEC-2.2 | 同类提供方组件 | 契约层给出同类 Provider 分离与协作方案 | owner: maimaidx 维护者 | 期限: 生态合规整改项目 | 状态: 过渡。经 require 调用同为 `MaimaiDataProvider` 提供方，违反同类互 import 禁令，收敛依赖宿主侧 Provider 治理。
+  - SPEC-3.3 | 组件维护者 | 按体量拆分批次整改 | owner: maimaidx 维护者 | 期限: 生态合规整改项目 | 状态: 过渡。13 个生产文件超 400 行、35 个函数超 60 行，源自上游移植与历史演进。
+  - SPEC-10.10 | 宿主加载器 | 宿主部署形态清理与切换验证 | owner: 生态治理 | 期限: 生态合规整改项目 | 状态: 过渡。历史标识 `lxns_b50` 的 editable 安装与目录插件双形态并存，属宿主侧部署遗留，非本仓可单独消除。
+
+其余不符合项见生态合规整改项目（逐项修复中），不登记为例外。
+
 ## 来源与修改边界
 
 本项目借鉴 [`Yuri-YuzuChaN/nonebot-plugin-maimaidx`](https://github.com/Yuri-YuzuChaN/nonebot-plugin-maimaidx) 的公开接口、资源布局和实现方向，审查参考提交：
 
 ```text
-83a1bee46fad81ad4436b6fba5863ac4d2abb976
+83a1bee46fad
 ```
 
 本仓库没有整包复制上游；Amia 自有的双数据源、Provider、身份、错误码、诊断、按钮、环境加载和业务扩展继续独立维护。第三方资源及设计署名见 `RESOURCE_ATTRIBUTION.md`，不得删除原作者或美术设计署名。
@@ -130,7 +152,7 @@ id <歌曲 ID>
 
 成绩获取失败的诊断已贯通命令层、取数层和回发层；正常成功路径保持静默。任何错误处理都不得把长 traceback、Token、HTTP 响应正文、数据库错误或 OAuth Secret 直接发给用户。
 
-失败时可以生成脱敏诊断文件，并提示移交开发者群 `1053964431`。诊断文件发送失败时仍应保留错误码和日志时间，不能伪装为成功。
+失败时可以生成脱敏诊断文件，并提示移交开发者支持渠道。诊断文件发送失败时仍应保留错误码和日志时间，不能伪装为成功。
 
 常见错误码：
 
@@ -166,8 +188,8 @@ B50 使用公开的 `/query/player`，不需要 OAuth；单曲成绩、完整成
   "client_id": "<OAuth 应用 Client ID>",
   "subject_ref": "ref:<64 位摘要>",
   "scope": ["prober.records.read"],
-  "authorized_at": 1700000000,
-  "checked_at": 1700000000
+  "authorized_at": "<Unix 秒时间戳>",
+  "checked_at": "<Unix 秒时间戳>"
 }
 ```
 
