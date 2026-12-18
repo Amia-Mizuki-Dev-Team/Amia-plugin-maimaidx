@@ -22,6 +22,8 @@ from ..libraries.maimaidx_error import (
 from ..libraries.maimaidx_merge import fish_consent_missing, sources_label
 from ..libraries.maimaidx_music import mai
 from ..dependencies import get_at_user_id, get_real_qq
+from ..config import maiconfig
+from ..libraries.render_cooldown import check_message_cooldown, cooldown_notice
 from ..release010_import import (
     format_user_error,
     send_error_with_diagnostic,
@@ -208,6 +210,9 @@ def _ambiguous_message(matches: list[Any]) -> str:
 
 @best50.handle()
 async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user_id: Optional[int] = Depends(get_at_qq)):
+    _cd_left = check_message_cooldown(event, 'best50', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await best50.finish(cooldown_notice(_cd_left), reply_message=True)
     arg_text = message.extract_plain_text()
     # ★ 标记必须先于 username 解析：「锐评/点评/无锐评」是修饰词，绝不是用户名
     username, want_appendix, asked_critique = _parse_b50_arg(arg_text)
@@ -256,6 +261,9 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user
 
 @ap50.handle()
 async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user_id: Optional[int] = Depends(get_at_qq)):
+    _cd_left = check_message_cooldown(event, 'ap50', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await ap50.finish(cooldown_notice(_cd_left), reply_message=True)
     username = message.extract_plain_text().strip()
     raw_qq = user_id if user_id is not None else event.user_id
     real_qq_str = get_real_qq(str(raw_qq), str(event.self_id))
@@ -288,6 +296,9 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user
 
 @minfo.handle()
 async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user_id: Optional[int] = Depends(get_at_qq)):
+    _cd_left = check_message_cooldown(event, 'minfo', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await minfo.finish(cooldown_notice(_cd_left), reply_message=True)
     if not player_score_data:
         await minfo.finish('本地缺少单曲成绩查询组件 (player_score_data)，无法调用此功能。', reply_message=True)
         
@@ -342,7 +353,10 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user
         await send_error_with_diagnostic(minfo, e, "MAI", context="minfo")
 
 @ginfo.handle()
-async def _(message: Message = CommandArg()):
+async def _(event: MessageEvent, message: Message = CommandArg()):
+    _cd_left = check_message_cooldown(event, 'ginfo', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await ginfo.finish(cooldown_notice(_cd_left), reply_message=True)
     if not music_global_data:
         await ginfo.finish('本地缺少全服统计组件 (music_global_data)。', reply_message=True)
         

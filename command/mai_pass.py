@@ -19,7 +19,8 @@ from ..dependencies import build_markdown_segment as _build_markdown_segment, ge
 from ..libraries.maimaidx_api_data import LXNS_BASE, is_official_bot, maiApi
 from ..libraries.maimaidx_pass import DrawPass, get_chara_id_by_name
 from ..libraries.tool import render_html_card_to_base64
-from ..config import static
+from ..config import static, maiconfig
+from ..libraries.render_cooldown import check_message_cooldown, cooldown_notice
 from ..release010_import import send_error_with_diagnostic
 
 dxpass = on_command("dxpass", aliases={"dxpass", "pass", "名片", "生成名片", "金卡"}, block=True)
@@ -318,6 +319,9 @@ async def _(
     message: Message = CommandArg(),
     user_id: Optional[int] = Depends(get_at_qq),
 ):
+    _cd_left = check_message_cooldown(event, 'dxpass', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await dxpass.finish(cooldown_notice(_cd_left), reply_message=True)
     _prune_pending()
     is_direct_target = user_id is not None
     raw_qq = user_id if is_direct_target else event.user_id

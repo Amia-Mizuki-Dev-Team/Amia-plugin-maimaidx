@@ -9,6 +9,7 @@ from nonebot.adapters.onebot.v11 import Bot, Message, MessageEvent, MessageSegme
 from nonebot.exception import FinishedException
 from loguru import logger as log
 from ..libraries.maimaidx_api_data import maiApi, maiconfig, is_official_bot, build_markdown_keyboard
+from ..libraries.render_cooldown import check_message_cooldown, cooldown_notice
 from ..dependencies import build_markdown_segment as _build_markdown_segment, get_real_qq
 from PIL import Image, ImageDraw, ImageFont
 from ..config import SIYUAN
@@ -219,6 +220,9 @@ async def _(bot: Bot, event: MessageEvent):
 
 @user_profile.handle()
 async def _(bot: Bot, event: MessageEvent):
+    _cd_left = check_message_cooldown(event, 'user_profile', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await user_profile.finish(cooldown_notice(_cd_left), reply_message=True)
     """
     【详细信息：个人中心大盘】
     同步探测玩家落雪和水鱼的绑定和注册细节，并送出官方跳转和一键切换机制
@@ -279,6 +283,9 @@ async def _(bot: Bot, event: MessageEvent):
 
 @render_curve.handle()
 async def _(bot: Bot, event: MessageEvent):
+    _cd_left = check_message_cooldown(event, 'render_curve', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await render_curve.finish(cooldown_notice(_cd_left), reply_message=True)
     """
     【向外拓展：Rating 历史变动趋势折线图】
     落雪特供功能（趋势数据来自落雪开放平台）
@@ -305,6 +312,9 @@ async def _(bot: Bot, event: MessageEvent):
 
 @render_recent.handle()
 async def _(bot: Bot, event: MessageEvent):
+    _cd_left = check_message_cooldown(event, 'render_recent', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await render_recent.finish(cooldown_notice(_cd_left), reply_message=True)
     """
     【落雪特供】最近 50 条游玩记录
     使用落雪 API: GET /maimai/player/qq/{qq}/recents
@@ -349,6 +359,9 @@ async def _(bot: Bot, event: MessageEvent):
  
 @render_heatmap.handle()
 async def _(bot: Bot, event: MessageEvent):
+    _cd_left = check_message_cooldown(event, 'render_heatmap', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await render_heatmap.finish(cooldown_notice(_cd_left), reply_message=True)
     """
     【落雪特供】成绩上传热力图
     使用落雪 API: GET /maimai/player/{friend_code}/heatmap

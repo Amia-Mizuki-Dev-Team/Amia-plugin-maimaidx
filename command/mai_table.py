@@ -7,6 +7,8 @@ from nonebot.params import Depends, RegexMatched
 from nonebot.permission import SUPERUSER
 
 from ..dependencies import get_at_user_id, get_real_qq
+from ..config import maiconfig
+from ..libraries.render_cooldown import check_message_cooldown, cooldown_notice
 from ..libraries.maimaidx_error import OAuthConsentRequiredError
 from ..release010_import import send_error_with_diagnostic
 
@@ -16,7 +18,7 @@ from ..libraries.maimaidx_update_plate import *
 
 update_table            = on_fullmatch('更新定数表', permission=SUPERUSER, block=True)
 update_plate            = on_fullmatch('更新完成表', permission=SUPERUSER, block=True)
-rating_table            = on_regex(r'([0-9]+\+?)定数表', block=True)
+rating_table            = on_regex(r'([0-9]+\+?)定数表', block=False)  # 两端均不锚定（子串命中）：普通聊天出现「13定数表」字样即误伤并吞掉 p>1 链；防刷屏走冷却守卫
 rating_table_pfm        = on_regex(r'^([0-9]+\+?)(([apfcp]+|\+)+)?完成表$', re.IGNORECASE, block=True)
 plate_table_pfm         = on_regex(r'^([真超檄橙暁晓桃櫻樱紫菫堇白雪輝辉舞霸熊華华爽煌星宙祭祝双宴镜彩])([極极将舞神者]舞?)完成表$', block=True)
 rise_score              = on_regex(r'^我要在?([0-9]+\+?)?[上加\+]([0-9]+)?分\s?(.+)?', block=True)
@@ -68,7 +70,10 @@ async def _(event: PrivateMessageEvent):
 
 
 @rating_table.handle()
-async def _(match = RegexMatched()):
+async def _(event: MessageEvent, match = RegexMatched()):
+    _cd_left = check_message_cooldown(event, 'rating_table', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await rating_table.finish(cooldown_notice(_cd_left), reply_message=True)
     args = match.group(1).strip()
     if args in levelList[:6]:
         await rating_table.finish('只支持查询lv7-15的定数表', reply_message=True)
@@ -82,6 +87,9 @@ async def _(match = RegexMatched()):
 
 @rating_table_pfm.handle()
 async def _(bot: Bot, event: MessageEvent, match = RegexMatched()):
+    _cd_left = check_message_cooldown(event, 'rating_table_pfm', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await rating_table_pfm.finish(cooldown_notice(_cd_left), reply_message=True)
     ra = match.group(1)
     plan = match.group(2)
     if ra in levelList[:6]:
@@ -108,6 +116,9 @@ async def _(bot: Bot, event: MessageEvent, match = RegexMatched()):
 
 @plate_table_pfm.handle()
 async def _(bot: Bot, event: MessageEvent, match = RegexMatched()):
+    _cd_left = check_message_cooldown(event, 'plate_table_pfm', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await plate_table_pfm.finish(cooldown_notice(_cd_left), reply_message=True)
     ver = match.group(1)
     plan = match.group(2)
     if ver in platecn:
@@ -135,6 +146,9 @@ async def _(bot: Bot, event: MessageEvent, match = RegexMatched()):
 
 @rise_score.handle()
 async def _(bot: Bot, event: MessageEvent, match = RegexMatched(), user_id: Optional[int] = Depends(get_at_qq)):
+    _cd_left = check_message_cooldown(event, 'rise_score', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await rise_score.finish(cooldown_notice(_cd_left), reply_message=True)
     username = None
     
     rating = match.group(1)
@@ -171,6 +185,9 @@ async def _(bot: Bot, event: MessageEvent, match = RegexMatched(), user_id: Opti
 
 @plate_process.handle()
 async def _(bot: Bot, event: MessageEvent, match = RegexMatched(), user_id: Optional[int] = Depends(get_at_qq)):
+    _cd_left = check_message_cooldown(event, 'plate_process', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await plate_process.finish(cooldown_notice(_cd_left), reply_message=True)
     ver = match.group(1)
     plan = match.group(2)
     
@@ -201,6 +218,9 @@ async def _(bot: Bot, event: MessageEvent, match = RegexMatched(), user_id: Opti
 
 @level_process.handle()
 async def _(bot: Bot, event: MessageEvent, match = RegexMatched(), user_id: Optional[int] = Depends(get_at_qq)):
+    _cd_left = check_message_cooldown(event, 'level_process', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await level_process.finish(cooldown_notice(_cd_left), reply_message=True)
     level = match.group(1)
     plan = match.group(2)
     category = match.group(3)
@@ -253,6 +273,9 @@ async def _(bot: Bot, event: MessageEvent, match = RegexMatched(), user_id: Opti
 
 @level_achievement_list.handle()
 async def _(bot: Bot, event: MessageEvent, match = RegexMatched(), user_id: Optional[int] = Depends(get_at_qq)):
+    _cd_left = check_message_cooldown(event, 'level_achievement_list', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await level_achievement_list.finish(cooldown_notice(_cd_left), reply_message=True)
     rating = match.group(1)
     page = match.group(2)
     username = match.group(3)

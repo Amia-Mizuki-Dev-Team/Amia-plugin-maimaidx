@@ -11,8 +11,9 @@ from nonebot.adapters.onebot.v11 import (
 )
 from nonebot.params import CommandArg, Endswith, RegexMatched
 
-from ..config import SONGS_PER_PAGE, diffs
+from ..config import SONGS_PER_PAGE, diffs, maiconfig
 from ..libraries.image import text_to_bytes_io
+from ..libraries.render_cooldown import check_message_cooldown, cooldown_notice
 from ..libraries.maimaidx_model import Alias, AliasStatus
 from ..libraries.maimaidx_music import guess, mai, maiApi
 from ..libraries.maimaidx_music_info import draw_music_info
@@ -22,10 +23,10 @@ search_base         = on_command('定数查歌', aliases={'search base'}, block=
 search_bpm          = on_command('bpm查歌', aliases={'search bpm'}, block=True)
 search_artist       = on_command('曲师查歌', aliases={'search artist'}, block=True)
 search_charter      = on_command('谱师查歌', aliases={'search charter'}, block=True)
-search_alias_song   = on_endswith(('是什么歌', '是啥歌'), block=True)
+search_alias_song   = on_endswith(('是什么歌', '是啥歌'), block=False)  # 尾锚定非全句：普通聊天句尾「……是什么歌」会命中，block=True 会静默吞掉 p>1 链（coach/economy/welcome）；防刷屏走冷却守卫
 # \b 词边界替代 ^ 行首锚定：消息以 @ 段开头时（如 "@bot id 11630"，含卡片按钮
 # 回发场景），完整消息串带 CQ 前缀，^id 永远匹配不上导致指令静默无响应。
-query_chart         = on_regex(r'\bid\s?([0-9]+)\s*$', re.IGNORECASE, block=True)
+query_chart         = on_regex(r'\bid\s?([0-9]+)\s*$', re.IGNORECASE, block=False)  # 仅尾锚定：任意句子以「id 123」收尾即误伤，不吞链；防刷屏走冷却守卫
 
 
 async def _song_guess_message(music, user_id: int) -> Message:
@@ -54,6 +55,9 @@ def song_level(ds1: float, ds2: float) -> List[Tuple[str, str, float, str]]:
 
 @search_music.handle()
 async def _(event: GroupMessageEvent, message: Message = CommandArg()):
+    _cd_left = check_message_cooldown(event, 'search_music', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await search_music.finish(cooldown_notice(_cd_left), reply_message=True)
     name = message.extract_plain_text().strip()
     page = 1
     if not name:
@@ -86,7 +90,10 @@ async def _(event: GroupMessageEvent, message: Message = CommandArg()):
 
 
 @search_base.handle()
-async def _(message: Message = CommandArg()):
+async def _(event: MessageEvent, message: Message = CommandArg()):
+    _cd_left = check_message_cooldown(event, 'search_base', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await search_base.finish(cooldown_notice(_cd_left), reply_message=True)
     args = message.extract_plain_text().strip().split()
     if len(args) > 2 or len(args) == 0:
         await search_base.finish(
@@ -130,6 +137,9 @@ async def _(message: Message = CommandArg()):
 
 @search_bpm.handle()
 async def _(event: MessageEvent, message: Message = CommandArg()):
+    _cd_left = check_message_cooldown(event, 'search_bpm', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await search_bpm.finish(cooldown_notice(_cd_left), reply_message=True)
     if isinstance(event, GroupMessageEvent) and str(event.group_id) in guess.Group:
         await search_bpm.finish('本群正在猜歌，不要作弊哦~', reply_message=True)
     args = message.extract_plain_text().strip().split()
@@ -173,6 +183,9 @@ async def _(event: MessageEvent, message: Message = CommandArg()):
 
 @search_artist.handle()
 async def _(event: MessageEvent, message: Message = CommandArg()):
+    _cd_left = check_message_cooldown(event, 'search_artist', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await search_artist.finish(cooldown_notice(_cd_left), reply_message=True)
     if isinstance(event, GroupMessageEvent) and str(event.group_id) in guess.Group:
         await search_artist.finish('本群正在猜歌，不要作弊哦~', reply_message=True)
     args = message.extract_plain_text().strip().split()
@@ -210,6 +223,9 @@ async def _(event: MessageEvent, message: Message = CommandArg()):
 
 @search_charter.handle()
 async def _(event: MessageEvent, message: Message = CommandArg()):
+    _cd_left = check_message_cooldown(event, 'search_charter', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await search_charter.finish(cooldown_notice(_cd_left), reply_message=True)
     if isinstance(event, GroupMessageEvent) and str(event.group_id) in guess.Group:
         await search_bpm.finish('本群正在猜歌，不要作弊哦~', reply_message=True)
     args = message.extract_plain_text().strip().split()
@@ -254,6 +270,9 @@ async def _(event: MessageEvent, message: Message = CommandArg()):
 
 @search_alias_song.handle()
 async def _(event: MessageEvent, end: str = Endswith()):
+    _cd_left = check_message_cooldown(event, 'search_alias_song', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await search_alias_song.finish(cooldown_notice(_cd_left), reply_message=True)
     name = event.get_plaintext().lower()[0:-len(end)].strip()
     error_msg = (
         f'未找到别名为「{name}」的歌曲\n'
@@ -337,6 +356,9 @@ async def _(event: MessageEvent, end: str = Endswith()):
 
 @query_chart.handle()
 async def _(event: MessageEvent, match = RegexMatched()):
+    _cd_left = check_message_cooldown(event, 'query_chart', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await query_chart.finish(cooldown_notice(_cd_left), reply_message=True)
     id = match.group(1)
     music = mai.total_list.by_id(id)
     if not music:

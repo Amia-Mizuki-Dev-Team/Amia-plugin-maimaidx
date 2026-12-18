@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-19] - block 语义修正 / 重渲染命令冷却防刷屏
+
+### Fixed
+
+- **防刷屏机制更正**（承接 `8dc9ce8`，reviewer 审计 20-reviewer-ux4-review F1）：NoneBot 的 `block=True` 只阻断**同一条事件**内更低 priority 的 matcher 链，对连发的不同消息既不排队也不拦截；上轮「补 block 即防刷屏」是对 block 语义的误读（nonebot 2.5.0 `message.py`）。本轮新增 `libraries/render_cooldown.py`：按（群/私聊域 + 用户 + 命令）维度的滑动窗口冷却（默认 5s，`RENDER_COOLDOWN_SECONDS` 可配、0 关闭），命中窗口拒绝连发并回「刚查过啦 + 剩余秒数」的人话提示；接入 24 个重渲染命令（查分 b50/ap50/minfo/ginfo、mai状态/曲线/最近/热度、查歌×5+尾问+id查谱、定数表/完成表/进度/加分/分数列表×7、水鱼筛选、DX Pass 名片）。
+- **block 复审**（F2）：3 个非锚定 pattern 回退为显式 `block=False` 并注释误伤面（`mai_search.py` 的 query_chart、search_alias_song，`mai_table.py` 的 rating_table）——普通聊天句尾/子串命中时 block=True 会静默吞掉 p>1 链（coach p5 / economy p5 / welcome p2）；其余 on_regex（^ 或 ^…$ 锚定）与 on_fullmatch 共 9 处确属整句命令形，保留 `block=True`；22 个 on_command 全部保持 `block=True`；猜歌被动监听器 `guess_music_solve` 维持默认 `block=False`。
+
+### Tests
+
+- 新增 `tests/test_render_cooldown.py`（17 例）：冷却行为（连发第二次被拒、提示文案含原因与下一步、被拒不刷新窗口、维度隔离、窗口过期放行、0 禁用、reset）走 exec 生产源码本体；AST 注册锁定（on_command 全部显式 block=True、12 个非 on_command matcher 的 block 值对照审计表、24 个 handler 首语句接冷却、solve 监听器保持默认）。
+
 ## [2026-10-31] - 曲绘统一走落雪 %10000 / 删除错误迁移 / 404 负缓存
 
 ### Fixed

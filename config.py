@@ -105,6 +105,16 @@ class Config(BaseModel):
     )
     maimaidxaliaspush: bool = False
     saveinmem: bool = True
+    # ==========================================
+    # 【重渲染命令防刷屏冷却】
+    # （群+用户+命令）维度的连发拒绝窗口，单位秒，0 = 关闭。
+    # block=True 只阻断同一事件内的低优先级链、不防连发，防刷屏靠它
+    # （见 libraries/render_cooldown.py）。
+    # ==========================================
+    render_cooldown_seconds: float = Field(
+        default=5.0,
+        validation_alias=AliasChoices("render_cooldown_seconds", "RENDER_COOLDOWN_SECONDS"),
+    )
     # Legacy compatibility field; derived image credits intentionally do not use it.
     botName: str = list(driver.config.nickname)[0] if driver.config.nickname else 'MizukiBot'
 

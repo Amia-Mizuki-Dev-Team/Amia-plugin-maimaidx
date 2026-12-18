@@ -9,6 +9,8 @@ from nonebot.adapters.onebot.v11 import Bot, Message, MessageEvent
 from nonebot.params import CommandArg
 
 from ..dependencies import get_real_qq
+from ..config import maiconfig
+from ..libraries.render_cooldown import check_message_cooldown, cooldown_notice
 from ..libraries.diving_fish_filters import (
     FilterParseError,
     ParsedFilters,
@@ -95,6 +97,9 @@ def _render(records: list[dict], parsed: ParsedFilters):
 
 @waterfish_filter.handle()
 async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg()):
+    _cd_left = check_message_cooldown(event, 'waterfish_filter', maiconfig.render_cooldown_seconds)
+    if _cd_left is not None:
+        await waterfish_filter.finish(cooldown_notice(_cd_left), reply_message=True)
     text = message.extract_plain_text().strip()
     if text in {"", "帮助", "help", "h"}:
         await waterfish_filter.finish(FILTER_HELP, reply_message=True)
