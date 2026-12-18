@@ -328,7 +328,7 @@ async def _(bot: Bot, event: MessageEvent):
             # 先获取 friend_code
             res = await client.get(f"https://maimai.lxns.net/api/v0/maimai/player/qq/{qqid}", headers=headers)
             if res.status_code != 200:
-                await render_recent.finish("落雪那边没找到你的绑定信息，先去落雪绑定一下 QQ。", reply_message=True)
+                await render_recent.finish("落雪没有查到你的绑定信息，先去落雪绑定 QQ。", reply_message=True)
             player_data = res.json().get("data", {})
             friend_code = player_data.get("friend_code")
             if not friend_code:
@@ -375,7 +375,7 @@ async def _(bot: Bot, event: MessageEvent):
             # 先获取 friend_code
             res = await client.get(f"https://maimai.lxns.net/api/v0/maimai/player/qq/{qqid}", headers=headers)
             if res.status_code != 200:
-                await render_heatmap.finish("落雪那边没找到你的绑定信息，先去落雪绑定一下 QQ。", reply_message=True)
+                await render_heatmap.finish("落雪没有查到你的绑定信息，先去落雪绑定 QQ。", reply_message=True)
             player_data = res.json().get("data", {})
             friend_code = player_data.get("friend_code")
             if not friend_code:

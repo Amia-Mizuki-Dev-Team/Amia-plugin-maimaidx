@@ -543,7 +543,7 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg()):
             await dxpass_confirm.finish("余额不足，制作 DX Pass 未扣款。", reply_message=True)
         if code == "busy":
             await dxpass_confirm.finish("Economy 正在处理别的账，这次没扣款；稍后重新确认一下。", reply_message=True)
-        await dxpass_confirm.finish("Economy 暂时扣不了款，DX Pass 先不做了；本次没有扣款。", reply_message=True)
+        await dxpass_confirm.finish("Economy 暂时扣不了款，DX Pass 还没开始制作；本次没有扣款。", reply_message=True)
 
     try:
         img_res = await _render_dxpass_image(item["drawer"])

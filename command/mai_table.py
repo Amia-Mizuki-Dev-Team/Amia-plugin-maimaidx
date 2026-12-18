@@ -126,7 +126,7 @@ async def _(bot: Bot, event: MessageEvent, match = RegexMatched()):
     if ver in ['舞', '霸']:
         await plate_table_pfm.finish('暂不支持查询「舞」系和「霸者」的牌子', reply_message=True)
     if f'{ver}{plan}' == '真将':
-        await plate_table_pfm.finish('真系没有真将哦', reply_message=True)
+        await plate_table_pfm.finish('真系系列没有「真将」，请确认牌子名称。', reply_message=True)
     qqid = _bound_user_id(event.user_id, str(event.self_id))
     if qqid is None:
         await _finish_unbound(plate_table_pfm)
@@ -192,7 +192,7 @@ async def _(bot: Bot, event: MessageEvent, match = RegexMatched(), user_id: Opti
     plan = match.group(2)
     
     if f'{ver}{plan}' == '真将':
-        await plate_process.finish('真系没有真将哦', reply_message=True)
+        await plate_process.finish('真系系列没有「真将」，请确认牌子名称。', reply_message=True)
 
     qqid = _bound_user_id(
         user_id if user_id is not None else event.user_id,

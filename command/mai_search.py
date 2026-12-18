@@ -65,7 +65,7 @@ async def _(event: GroupMessageEvent, message: Message = CommandArg()):
     result = mai.total_list.filter(title_search=name)
     if len(result) == 0:
         await search_music.finish(
-            '没有找到这样的乐曲。\n※ 如果是别名请使用「xxx是什么歌」指令进行查询哦。', 
+            '没有找到这样的乐曲。\n※ 如果是别名请使用「xxx是什么歌」指令进行查询。', 
             reply_message=True
         )
     if len(result) == 1:
@@ -141,7 +141,7 @@ async def _(event: MessageEvent, message: Message = CommandArg()):
     if _cd_left is not None:
         await search_bpm.finish(cooldown_notice(_cd_left), reply_message=True)
     if isinstance(event, GroupMessageEvent) and str(event.group_id) in guess.Group:
-        await search_bpm.finish('本群正在猜歌，不要作弊哦~', reply_message=True)
+        await search_bpm.finish('本群正在猜歌，不要作弊。', reply_message=True)
     args = message.extract_plain_text().strip().split()
     page = 1
     if len(args) == 1:
@@ -187,7 +187,7 @@ async def _(event: MessageEvent, message: Message = CommandArg()):
     if _cd_left is not None:
         await search_artist.finish(cooldown_notice(_cd_left), reply_message=True)
     if isinstance(event, GroupMessageEvent) and str(event.group_id) in guess.Group:
-        await search_artist.finish('本群正在猜歌，不要作弊哦~', reply_message=True)
+        await search_artist.finish('本群正在猜歌，不要作弊。', reply_message=True)
     args = message.extract_plain_text().strip().split()
     page = 1
     if len(args) == 1:
@@ -227,7 +227,7 @@ async def _(event: MessageEvent, message: Message = CommandArg()):
     if _cd_left is not None:
         await search_charter.finish(cooldown_notice(_cd_left), reply_message=True)
     if isinstance(event, GroupMessageEvent) and str(event.group_id) in guess.Group:
-        await search_bpm.finish('本群正在猜歌，不要作弊哦~', reply_message=True)
+        await search_bpm.finish('本群正在猜歌，不要作弊。', reply_message=True)
     args = message.extract_plain_text().strip().split()
     page = 1
     if len(args) == 1:
@@ -277,7 +277,7 @@ async def _(event: MessageEvent, end: str = Endswith()):
     error_msg = (
         f'未找到别名为「{name}」的歌曲\n'
         '※ 可以使用「添加别名」指令给该乐曲添加别名\n'
-        '※ 如果是歌名的一部分，请使用「查歌」指令查询哦。'
+        '※ 如果是歌名的一部分，请使用「查歌」指令查询。'
     )
     # 别名
     alias_data = None

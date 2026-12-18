@@ -64,4 +64,4 @@ def check_message_cooldown(
 
 def cooldown_notice(left_seconds: float) -> str:
     """连发被拒时的人话提示：说明原因（刚触发过）+ 下一步（等 X 秒）。"""
-    return f"刚刚已经发起过这个查询啦（防刷屏冷却），请 {math.ceil(left_seconds)} 秒后再来～"
+    return f"刚刚已经发起过这个查询（防刷屏冷却），请 {math.ceil(left_seconds)} 秒后再试。"
