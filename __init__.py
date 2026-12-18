@@ -52,20 +52,89 @@ __plugin_meta__ = PluginMetadata(
         "author": "Amia-Mizuki-Dev-Team",
         "version": "010",
         "pmn": {"markdown": True},
+        # Plan06 变更A/B1：菜单资格闸要求 family/group/order；条目按 command/*.py 实扫全量登记
+        "menu_meta": {
+            "family": "amia",
+            "group": "舞萌DX",
+            "order": 10,
+        },
         "menu_data": [
             {
-                "func": "Maimai查分",
+                "func": "B50 与 AP50 出图",
                 "trigger_method": "指令",
-                "trigger_condition": "b50 / ap50 / minfo",
-                "brief_des": "Maimai DX 成绩查询与出图",
-                "detail_des": "B50 出图与单曲成绩查询，成绩走落雪/水鱼双源"
+                "trigger_condition": "b50 / B50 / 生成我的B50 / 生成B50 / ap50 / AP50",
+                "brief_des": "生成 Best 50 成绩大图与全 AP 成就图",
+                "detail_des": "b50 汇总落雪与水鱼双源 Best 50 成绩出图；ap50 生成全 AP 收曲成就图"
             },
             {
-                "func": "账户与数据源设置",
+                "func": "谱面与分数线查询",
                 "trigger_method": "指令",
-                "trigger_condition": "mai状态 / 水鱼授权状态",
-                "brief_des": "管理双端绑定与授权状态",
-                "detail_des": "查落雪与水鱼各自的绑定、授权状态"
+                "trigger_condition": "minfo / Minfo / MINFO / info / Info / INFO / ginfo / Ginfo / GINFO / 分数线",
+                "brief_des": "查询指定曲目谱面的成绩与分数线",
+                "detail_des": "minfo/ginfo 按曲目查询谱面成绩与分数线；分数线 直查目标 Rating 所需分数"
+            },
+            {
+                "func": "个人状态与趋势",
+                "trigger_method": "指令",
+                "trigger_condition": "mai状态 / 详细信息 / mai个人中心 / 个人状态大盘 / mai曲线 / mai最近 / mai最近成绩 / 最近记录 / 最近成绩 / mai recent / mai热度 / mai热力图 / 热力图 / mai heatmap",
+                "brief_des": "查看绑定授权状态、Rating 曲线与最近成绩",
+                "detail_des": "mai状态 诊断落雪与水鱼双端绑定与授权；mai曲线 画 Rating 走势折线图；mai最近 查近期成绩；mai热度 出谱面热度热力图"
+            },
+            {
+                "func": "查分插件帮助",
+                "trigger_method": "指令",
+                "trigger_condition": "mai帮助 / 帮助maimaiDX / 帮助maimaidx",
+                "brief_des": "查看舞萌查分指令一览",
+                "detail_des": "输出查分插件的全部指令说明与用法示例"
+            },
+            {
+                "func": "曲目检索",
+                "trigger_method": "指令",
+                "trigger_condition": "查歌 / search / 定数查歌 / search base / bpm查歌 / search bpm / 曲师查歌 / search artist / 谱师查歌 / search charter",
+                "brief_des": "按曲名、定数、BPM、曲师、谱师检索曲目",
+                "detail_des": "查歌 关键词检索；定数查歌 按定数筛选；bpm查歌 按 BPM 筛选；曲师查歌/谱师查歌 按作者筛选"
+            },
+            {
+                "func": "定数表与进度查询",
+                "trigger_method": "正则",
+                "trigger_condition": "定数表 / 完成表 / 进度 / 分数列表 / 我要 / id",
+                "brief_des": "按句式查询定数表、完成表、收歌进度与谱面",
+                "detail_des": "「13定数表」出定数表；「13AP完成表」「真极舞完成表」出完成表；「13s+进度」出收歌进度；「15.0分数列表」出分数列表；「我要上20分」出涨分方案；「id 123」直查谱面"
+            },
+            {
+                "func": "曲目别名查询",
+                "trigger_method": "正则",
+                "trigger_condition": "有什么别",
+                "brief_des": "查询曲目的全部别名",
+                "detail_des": "发送「<曲名>有什么别名」或「id <编号> 有什么名称」查询别名库收录的该曲别名"
+            },
+            {
+                "func": "水鱼数据源",
+                "trigger_method": "指令",
+                "trigger_condition": "水鱼筛选 / mai筛选 / df筛选 / 水鱼授权状态 / 水鱼OAuth状态 / df授权状态",
+                "brief_des": "按条件筛选水鱼成绩并查看授权状态",
+                "detail_des": "水鱼筛选 按 key=value 条件筛自己的水鱼成绩；水鱼授权状态 检查 OAuth 授权情况"
+            },
+            {
+                "func": "名片生成",
+                "trigger_method": "指令",
+                "trigger_condition": "dxpass / pass / 名片 / 生成名片 / 金卡 / dxpass-confirm / dxpass_confirm / dxpass-cancel / dxpass_cancel",
+                "brief_des": "生成舞萌 DX 玩家名片图",
+                "detail_des": "dxpass 发起名片生成，按提示确认出图；dxpass-confirm 确认、dxpass-cancel 取消"
+            },
+            {
+                "func": "猜歌游戏",
+                "trigger_method": "指令",
+                "trigger_condition": "猜歌 / 猜曲绘 / 重置猜歌 / 开启mai猜歌 / 关闭mai猜歌",
+                "brief_des": "群内发起听音或看曲绘的猜歌对局",
+                "detail_des": "猜歌 听前缀猜曲；猜曲绘 看图猜曲；重置猜歌 重开一局；开启mai猜歌/关闭mai猜歌 控制本群玩法开关"
+            },
+            {
+                "func": "别名库管理",
+                "trigger_method": "指令",
+                "trigger_condition": "更新别名库 / 添加本地别名 / 添加本地别称",
+                "brief_des": "更新远端别名库、添加本地别名（管理员）",
+                "detail_des": "更新别名库 重新拉取远端别名数据；添加本地别名 在本机曲库追加别名；两者需管理员权限"
             }
         ],
     }
