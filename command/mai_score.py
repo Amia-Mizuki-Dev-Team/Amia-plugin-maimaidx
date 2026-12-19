@@ -24,6 +24,7 @@ from ..libraries.maimaidx_music import mai
 from ..dependencies import get_at_user_id, get_real_qq
 from ..config import maiconfig
 from ..libraries.render_cooldown import check_message_cooldown, cooldown_notice
+from ..libraries.su_stats import _su_record
 from ..release010_import import (
     format_user_error,
     send_error_with_diagnostic,
@@ -237,6 +238,7 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user
             "我还没把你的平台身份绑定到真实 QQ，先完成 qbind 绑定后再生成 B50。",
             reply_message=True,
         )
+    await _su_record("B50 与 AP50 出图", trigger_user=event.user_id, trigger_group=getattr(event, "group_id", None))
     try:
         img_res, notice = await generate(qqid, username, appendix=want_appendix)
         # 只在用户主动打了锐评标记时才播报降级原因：裸 b50 的文字必须与改动前一致
@@ -279,6 +281,7 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user
             "我还没把你的平台身份绑定到真实 QQ，先完成 qbind 绑定后再生成 AP50。",
             reply_message=True,
         )
+    await _su_record("B50 与 AP50 出图", trigger_user=event.user_id, trigger_group=getattr(event, "group_id", None))
     try:
         # merged 调用下水鱼侧自动不参与（无 AP50 数据），降级结果标注“仅落雪”
         # ★ ap50 显式不接锐评附录（appendix=False → 连 capability 表都不查）
@@ -328,6 +331,7 @@ async def _(bot: Bot, event: MessageEvent, message: Message = CommandArg(), user
             await minfo.finish(_ambiguous_message(matches), reply_message=True)
         await minfo.finish('没有找到这首歌，请检查曲名或 ID 后重试。', reply_message=True)
     
+    await _su_record("谱面与分数线查询", trigger_user=event.user_id, trigger_group=getattr(event, "group_id", None))
     try:
         data, meta = await player_score_data(qqid, music)
         tip_text = f"\n当前数据源：{sources_label(meta)}。"
@@ -373,6 +377,7 @@ async def _(event: MessageEvent, message: Message = CommandArg()):
     if not music:
         await ginfo.finish(_ambiguous_message(matches) if matches else '没有找到这首歌，请检查曲名或 ID 后重试。', reply_message=True)
         
+    await _su_record("谱面与分数线查询", trigger_user=event.user_id, trigger_group=getattr(event, "group_id", None))
     try:
         pic = await music_global_data(music, level_index)
         await ginfo.finish(pic, reply_message=True)

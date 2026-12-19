@@ -14,6 +14,7 @@ from nonebot.params import CommandArg, Endswith, RegexMatched
 from ..config import SONGS_PER_PAGE, diffs, maiconfig
 from ..libraries.image import text_to_bytes_io
 from ..libraries.render_cooldown import check_message_cooldown, cooldown_notice
+from ..libraries.su_stats import _su_record
 from ..libraries.maimaidx_model import Alias, AliasStatus
 from ..libraries.maimaidx_music import guess, mai, maiApi
 from ..libraries.maimaidx_music_info import draw_music_info
@@ -62,6 +63,7 @@ async def _(event: GroupMessageEvent, message: Message = CommandArg()):
     page = 1
     if not name:
         await search_music.finish('请输入关键词', reply_message=True)
+    await _su_record("曲目检索", trigger_user=event.user_id, trigger_group=getattr(event, "group_id", None))
     result = mai.total_list.filter(title_search=name)
     if len(result) == 0:
         await search_music.finish(
